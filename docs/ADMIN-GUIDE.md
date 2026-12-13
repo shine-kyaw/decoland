@@ -6,7 +6,7 @@ The admin works like WordPress. The menu on the left is grouped as follows:
 
 | Group | What's inside |
 |---|---|
-| **Dashboard** | Today's visits, new enquiries, job applications and recent changes |
+| **Dashboard** | Today's visits, new enquiries, job applications, recent changes and, for administrators, the nightly backup status |
 | **Content** | Pages, News & CSR posts, Post categories |
 | **Catalogue** | Products, Product categories, Brands |
 | **Company** | Group companies, Jobs, Downloads |

@@ -5,7 +5,7 @@ import { Channels } from "@/components/Channels";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Pic } from "./_shared";
 
-export function ContactSectionBlock({ block, lang }: BlockProps) {
+export function ContactSectionBlock({ block, lang, ctx }: BlockProps) {
   const t = getContent(lang);
   const photo = imgSrc(block.image, block.imageSrc);
   return (
@@ -17,7 +17,7 @@ export function ContactSectionBlock({ block, lang }: BlockProps) {
             {block.heading ? <h2 data-reveal="mask">{block.heading}</h2> : null}
             {block.text ? <p className="lead">{block.text}</p> : null}
           </div>
-          <Channels t={t} />
+          <Channels t={t} settings={ctx.settings} />
         </div>
       </section>
       <section className="section band-soft" id="enquiry">

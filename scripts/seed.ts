@@ -148,9 +148,18 @@ async function main() {
     ],
   }) as never });
   const navKeys = ["about", "paper", "stationery", "services", "group", "contact"] as const;
-  await payload.updateGlobal({ slug: "navigation", locale: "en", data: { header: navKeys.map((k) => ({ label: en.nav[k], url: `/${k}` })) } as never });
+  // Footer: the same pages plus Careers and Downloads, Contact last (lib/chrome.ts has the same default).
+  const footerEn = [...navKeys.slice(0, -1).map((k) => [en.nav[k], `/${k}`]), ["Careers", "/careers"], ["Downloads", "/downloads"], [en.nav.contact, "/contact"]];
+  const footerMy = [...navKeys.slice(0, -1).map((k) => my.nav[k]), "အလုပ်အကိုင်များ", "ဒေါင်းလုဒ်များ", my.nav.contact];
+  await payload.updateGlobal({ slug: "navigation", locale: "en", data: {
+    header: navKeys.map((k) => ({ label: en.nav[k], url: `/${k}` })),
+    footer: footerEn.map(([label, url]) => ({ label, url })),
+  } as never });
   const n = (await payload.findGlobal({ slug: "navigation", locale: "en", depth: 0 })) as Any;
-  await payload.updateGlobal({ slug: "navigation", locale: "my", data: withIds({ header: n.header }, { header: navKeys.map((k) => ({ label: my.nav[k] })) }) as never });
+  await payload.updateGlobal({ slug: "navigation", locale: "my", data: withIds({ header: n.header, footer: n.footer }, {
+    header: navKeys.map((k) => ({ label: my.nav[k] })),
+    footer: footerMy.map((label) => ({ label })),
+  }) as never });
   log("settings and menus");
 
   // Brands and group companies

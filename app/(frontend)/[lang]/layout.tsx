@@ -9,9 +9,9 @@ import { Reveal } from "@/components/Reveal";
 import { ChatButton } from "@/components/ChatButton";
 import { PageViewBeacon } from "@/components/PageViewBeacon";
 import { isCmsEnabled } from "@/lib/payload";
-import { getSettings } from "@/lib/cms";
+import { getChrome } from "@/lib/chrome";
 import { getContent } from "@/lib/dict";
-import { CONTACT, LOCALES, SITE_URL, isLocale } from "@/lib/site";
+import { LOCALES, SITE_URL, isLocale } from "@/lib/site";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
@@ -32,13 +32,8 @@ export default async function LangLayout({ children, params }: { children: React
   if (!isLocale(lang)) notFound();
   const t = getContent(lang);
 
-  // Chat button: CMS settings when available, built-in contact details otherwise.
-  const settings = (await getSettings(lang)) as Record<string, unknown> | null;
-  const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
-  const messenger = str(settings?.messenger) || CONTACT.messenger;
-  const viberDigits = str(settings?.viber).replace(/\D/g, "");
-  const viber = viberDigits ? `viber://chat?number=%2B${viberDigits}` : CONTACT.viber;
-  const showChat = settings?.showChatButton !== false;
+  // Menus and contact details: from the admin when the CMS is on, built-in otherwise.
+  const chrome = await getChrome(lang, t);
 
   const org = {
     "@context": "https://schema.org",
@@ -47,8 +42,8 @@ export default async function LangLayout({ children, params }: { children: React
     url: SITE_URL,
     logo: `${SITE_URL}/photos/Logo_Gold_noBg.png`,
     foundingDate: "1997",
-    email: CONTACT.email,
-    telephone: CONTACT.phoneTel,
+    email: chrome.email,
+    telephone: chrome.phoneTel,
     address: {
       "@type": "PostalAddress",
       streetAddress: "No.3 (C1 & 2), Ward (9), U Tun Nyo Street, Hlaing Thar Yar Industrial Zone (6)",
@@ -68,11 +63,11 @@ export default async function LangLayout({ children, params }: { children: React
       </head>
       <body>
         <a className="skip" href="#main">{t.nav.skip}</a>
-        <Header lang={lang} t={t} />
+        <Header lang={lang} t={t} chrome={chrome} />
         <main id="main">{children}</main>
-        <Footer lang={lang} t={t} />
-        <ContactBar t={t} />
-        {showChat && <ChatButton lang={lang} messenger={messenger} viber={viber} />}
+        <Footer lang={lang} t={t} chrome={chrome} />
+        <ContactBar t={t} chrome={chrome} />
+        {chrome.showChat && <ChatButton lang={lang} messenger={chrome.messenger} viber={chrome.viber} />}
         <Reveal />
         {/* Visit counter only runs when the CMS (and its database) is on. */}
         {isCmsEnabled() && <PageViewBeacon />}

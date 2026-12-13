@@ -126,3 +126,18 @@ The database schema is versioned in `migrations/`.
 - **Local copy:** `npm run backup -- <file>` (`scripts/backup.ts`) writes the same file to your computer.
 - **Dashboard:** administrators see a **Backups** panel, green when fine. It warns if a backup failed or none ran for over a day.
 - **Tested:** a full backup and restore of the seeded CMS (203 tables, 3,473 rows, binary files) matched the source table by table. The Blob upload and the schedule are checked at go-live. Details are in `docs/BACKUP.md`.
+
+## 8. Menus and contact details from the admin; Burmese staff guide (13 Dec)
+
+- **Fix:** the header, footer, phone contact bar and contact sections ignored **Settings → Menus** and **Settings → Site settings**. They showed built-in links and contact details, so staff edits to the menu or phone number never appeared, though the staff guide said they would.
+  - They now read from the admin (`lib/chrome.ts`, `components/Header.tsx`, `Footer.tsx`, `ContactBar.tsx`, `Channels.tsx`).
+  - Blank fields and empty menus fall back to the built-in values, so the header and footer can't go empty.
+  - Menu links can be written as `/paper` (the right language is added automatically) or as a full `https://` address.
+- **Footer links Careers and Downloads.** The first-launch content fill now sets up the footer menu: the main pages, Careers, Downloads, then Contact. Without the CMS, those two pages don't exist, so they aren't linked.
+- **Burmese staff guide:** `docs/ADMIN-GUIDE.my.md`. It's machine-assisted, so Deco-Land should proofread it. Admin labels stay in English, because the admin screens are in English.
+- **Checked on a local copy of the CMS:**
+  - Editing the phone and email in Site settings changed the top bar, footer and contact bar.
+  - Removing a footer link in Menus removed it from the site.
+  - Careers and Downloads show in both languages.
+  - The dashboard's Backups panel shows green when healthy and a warning after a failed backup.
+  - No console errors.

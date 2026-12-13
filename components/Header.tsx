@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { SiteChrome } from "@/lib/chrome";
 import type { Content } from "@/lib/content.en";
-import { CONTACT, hrefFor, type Locale } from "@/lib/site";
+import { hrefFor, type Locale } from "@/lib/site";
 
-const LINKS = ["about", "paper", "stationery", "services", "group", "contact"] as const;
 const SEARCH = {
   en: { label: "Search the site", placeholder: "Search products, news, pages", go: "Search", open: "Open search", close: "Close search" },
   my: { label: "ဝက်ဘ်ဆိုက်တွင် ရှာဖွေရန်", placeholder: "ထုတ်ကုန်၊ သတင်း၊ စာမျက်နှာ ရှာရန်", go: "ရှာဖွေရန်", open: "ရှာဖွေရန် ဖွင့်ရန်", close: "ရှာဖွေရန် ပိတ်ရန်" },
 };
 
-export function Header({ lang, t }: { lang: Locale; t: Content }) {
+export function Header({ lang, t, chrome }: { lang: Locale; t: Content; chrome: SiteChrome }) {
   const pathname = usePathname() || `/${lang}`;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -56,15 +56,18 @@ export function Header({ lang, t }: { lang: Locale; t: Content }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isCurrent = (key: string) => current === key || current.startsWith(`${key}/`);
+  // A menu item is current on its own page and on the pages below it (e.g. /products/x).
+  const here = pathname.replace(/\/+$/, "");
+  const isCurrent = (href: string) => !/^https?:/i.test(href) && href !== `/${lang}` && (here === href || here.startsWith(`${href}/`));
+  const showroom = chrome.places[1] ?? chrome.places[0];
 
   return (
     <>
       <div className="topbar">
         <div className="wrap">
-          <a className="topbar__item" href={`tel:${CONTACT.phoneTel}`}>{CONTACT.phoneDisplay}</a>
-          <a className="topbar__item topbar__hide" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-          <span className="topbar__item topbar__hide topbar__end">{t.about.showroom.label}: {t.about.showroom.name}</span>
+          <a className="topbar__item" href={`tel:${chrome.phoneTel}`}>{chrome.phoneDisplay}</a>
+          <a className="topbar__item topbar__hide" href={`mailto:${chrome.email}`}>{chrome.email}</a>
+          {showroom && <span className="topbar__item topbar__hide topbar__end">{showroom.label ? `${showroom.label}: ` : ""}{showroom.name}</span>}
         </div>
       </div>
       <header className="header" data-scrolled={scrolled || open}>
@@ -75,11 +78,13 @@ export function Header({ lang, t }: { lang: Locale; t: Content }) {
           </Link>
 
           <nav className="nav" aria-label="Primary">
-            {LINKS.map((key) => (
-              <Link key={key} href={hrefFor(lang, key)} aria-current={isCurrent(key) ? "page" : undefined}>
-                {t.nav[key]}
-              </Link>
-            ))}
+            {chrome.header.map((item) =>
+              item.external ? (
+                <a key={item.href} href={item.href} rel="noopener">{item.label}</a>
+              ) : (
+                <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</Link>
+              ),
+            )}
           </nav>
 
           <div className="hsearch" ref={searchRef}>
@@ -122,11 +127,13 @@ export function Header({ lang, t }: { lang: Locale; t: Content }) {
             <button type="submit" className="btn">{s.go}</button>
           </form>
           <Link className="drawer__link" href={hrefFor(lang, "")} aria-current={current === "" ? "page" : undefined}>{t.nav.home}</Link>
-          {LINKS.map((key) => (
-            <Link key={key} className="drawer__link" href={hrefFor(lang, key)} aria-current={isCurrent(key) ? "page" : undefined}>
-              {t.nav[key]}
-            </Link>
-          ))}
+          {chrome.header.map((item) =>
+            item.external ? (
+              <a key={item.href} className="drawer__link" href={item.href} rel="noopener">{item.label}</a>
+            ) : (
+              <Link key={item.href} className="drawer__link" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</Link>
+            ),
+          )}
           <Link href={`${hrefFor(lang, "contact")}#enquiry`} className="btn">{t.nav.enquire}</Link>
         </nav>
       )}
