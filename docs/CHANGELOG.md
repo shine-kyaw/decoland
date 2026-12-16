@@ -141,3 +141,12 @@ The database schema is versioned in `migrations/`.
   - Careers and Downloads show in both languages.
   - The dashboard's Backups panel shows green when healthy and a warning after a failed backup.
   - No console errors.
+
+## 9. Redirects from the old WordPress addresses (16 Dec)
+
+- **All 69 old addresses mapped.** Every address in the old site's sitemaps now goes to its closest new page (`next.config.ts`, documented in `docs/REDIRECTS.md`):
+  - pages, the 4 migrated news posts, the 8 old shop products, categories and tags;
+  - each paper and stationery category page → its own section of the new page.
+- **Section anchors.** Category rows on the Paper and Stationery pages now have link anchors (`/en/stationery#envelopes`), positioned clear of the sticky header.
+- **Permanent only once final.** With the CMS on, the redirects are permanent and land on products and news. Without it they fall back to the nearest built-in page, temporarily.
+- **Tested:** all 69 addresses on a local copy with the CMS on. The 9 old theme demo pages are left as "not found" on purpose.

@@ -27,7 +27,7 @@ export function CategoryDetailsBlock({ block, lang, ctx }: BlockProps) {
               .filter((p) => relId(p.category) === String(c.id))
               .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
             return (
-              <article className={`catd__row${src ? "" : " catd__row--noimg"}`} key={c.id ?? c.slug} data-reveal>
+              <article id={c.slug || undefined} className={`catd__row${src ? "" : " catd__row--noimg"}`} key={c.id ?? c.slug} data-reveal>
                 {src ? (
                   <div className="catd__img"><Pic src={src} alt={imgAlt(c.image, c.title ?? "")} w={900} h={700} sizes="(max-width: 900px) 100vw, 40vw" /></div>
                 ) : null}

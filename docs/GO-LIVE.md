@@ -51,3 +51,4 @@ Recipients for alert emails are set in the admin under Settings → Site setting
 - Edit a sentence on the home page and publish. It should show on the site within seconds.
 - Both `/en` and `/my` load, and `/admin` shows the WordPress-style dashboard.
 - Vercel → Settings → Cron Jobs → **Run** the backup once. The dashboard's Backups panel should turn green and show the time.
+- Old WordPress addresses redirect to their new pages (`docs/REDIRECTS.md`). Spot-check a few after the switch, e.g. `decolandgroup.com/about-us/` and `decolandgroup.com/paper/copy-paper/`. In Google Search Console, submit `https://decolandgroup.com/sitemap.xml` and watch the "Not found (404)" report for anything missed.

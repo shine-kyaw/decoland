@@ -503,6 +503,8 @@ html[lang="my"] .phdr__copy h1 { font-size: clamp(26px, 1.2rem + 2vw, 46px); }
 .places__note { margin-top: 20px; }
 
 .catd { display: grid; gap: 20px; }
+/* Category rows are link targets (/en/paper#copy-paper); keep them clear of the sticky header. */
+.catd__row { scroll-margin-top: 140px; }
 .catd__row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 44px); background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; align-items: stretch; }
 .catd__row:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .catd__row:nth-child(even) .catd__img { order: 2; }
